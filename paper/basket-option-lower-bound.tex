@@ -1,0 +1,874 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,microtype,booktabs,graphicx}
+\usepackage[a4paper,margin=2cm,headheight=14pt,headsep=12pt]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Least sums in convex order and sharp lower bounds for basket options},
+  pdfauthor={ChatGPT},
+  pdfsubject={Research project of Alex Reddel. Manuscript drafted by ChatGPT.}
+}
+\graphicspath{{../numerics/}{numerics/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.35\baselineskip plus 1pt minus 1pt}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\cx}{\leq_{\mathrm{cx}}}
+\newcommand{\err}{\mathcal E}
+\newcommand{\ph}{\varphi}
+\newcommand{\cut}{\mathcal D}
+\newcommand{\obj}{\mathcal B}
+\newcommand{\eps}{\varepsilon}
+\clubpenalty=10000
+\widowpenalty=10000
+\title[Least sums and basket options]{Least sums in convex order and sharp lower bounds\\ for basket options}
+\dedicatory{\normalfont\small
+  Research project of Alex Reddel\\
+  Manuscript drafted by ChatGPT}
+\date{}
+\begin{document}
+\begin{abstract}
+For integrable marginals, the least expected basket call payoff is an
+attained variational maximum over one-dimensional functions. If every
+marginal quantile composed with the normal CDF is convex, a finite-dimensional
+maximum gives its value, attained by one coupling at every strike. Its sum
+is least in convex order. The condition includes heterogeneous lognormal
+and Gamma marginals. Under the same convexity condition, for nonnegative
+holdings with uniformly bounded means, a threshold algorithm computes the
+sharp lower bound with quadratic arithmetic work at fixed absolute accuracy
+in a marginal-oracle model. We derive explicit lognormal prices and prove the
+homogeneous central complete mixability and sharpness assertions of
+Bernard, Jiang and Wang's Conjecture~6.1 for both families.
+\end{abstract}
+\maketitle
+
+\section{Introduction and main results}
+
+Given the European call curves of individual stocks at one expiry, what is
+the lowest possible call price on their weighted sum? With deterministic
+discounting the curves determine the risk-neutral marginals. Common ranks
+give the upper bound and opposite ranks give the two-stock minimum \cite{JHW}.
+A least sum need not exist in higher dimensions \cite[Example~3.1]{BJW};
+necessary and sufficient conditions are the broader question of \cite[Open Problem~11]{W}.
+
+The convolution bound of Blanchet, Lam, Liu and Wang \cite{BLLW} gives a
+finite-dimensional lower bound for integrable marginals. We prove
+simultaneous attainment for normal-scale convex quantiles, extending
+central-interval and tail constructions for monotone densities \cite{WW11,JHW,WW}.
+This establishes the homogeneous Gamma and lognormal assertions in
+\cite[Conjecture~6.1]{BJW} and gives benchmarks for subhedging \cite{HLW,ABV}.
+
+Let $F_1,\ldots,F_n$, $n\ge1$, be distributions on $\R$ with finite
+absolute first moments, and let
+$Q_i(u)=\inf\{x:F_i(x)\ge u\}$ for $0<u<1$.
+Write $S=\sum_i X_i$, $M=\sum_i\E X_i$, where $X_i\sim F_i$, and
+$(x)_+=\max(x,0)$. Denote the set of all joint laws with these marginals
+by $\Pi(F_1,\ldots,F_n)$. The exact undiscounted lower price is
+\begin{equation}\label{eq:sharpV}
+ V(K)=\min_{\pi\in\Pi(F_1,\ldots,F_n)}
+       \E_\pi\left(\sum_{i=1}^n X_i-K\right)_+ .
+\end{equation}
+The set of joint laws is weakly compact by tightness and closedness;
+the nonnegative continuous payoff has lower semicontinuous expectation.
+Consequently the minimum exists for every strike $K\in\R$.
+
+Let $\Phi$, $\ph$ and $Z=\Phi^{-1}$ denote the standard normal CDF,
+density and quantile. Our principal condition is
+\begin{equation}\label{eq:score}
+ G_i(z)=Q_i(\Phi(z))\text{ is convex on }\R,\qquad i=1,\ldots,n.
+\end{equation}
+This sufficient condition corresponds to the convex transform order with a
+normal reference for continuous strictly increasing distribution functions
+\cite{AOW}. It allows an initial flat part of $G_i$, hence a lower-endpoint atom. For $p=(p_i)$ define $P=\sum_i p_i$,
+$\ell_i(p)=P-p_i$, and
+\begin{equation}\label{eq:obj}
+ \cut=\{p_i\ge0:P\le1\},\qquad
+ \obj_K(p)=M-KP-\sum_i\int_{\ell_i(p)}^{1-p_i}Q_i(u)\dd u,
+ \qquad B(K)=\max_{p\in\cut}\obj_K(p).
+\end{equation}
+The maximum exists by continuity on the closed simplex.
+
+\begin{samepage}
+\begin{theorem}[Least sum in convex order]\label{thm:main}
+For every coupling and every $K\in\R$, $\E(S-K)_+\ge B(K)$.
+Under \eqref{eq:score} there is a coupling with sum $S^\star$ such that
+\[
+ \E(S^\star-K)_+=B(K)\quad\text{for every }K\in\R.
+\]
+In particular, $S^\star\cx S$ for every attainable sum $S$, meaning
+$\E f(S^\star)\le\E f(S)$ for every convex $f$ integrable under both laws.
+The distribution of the least sum is unique (the attaining coupling need not be), with
+$\Prob(S^\star\le K)=1+B'_+(K)$.
+\end{theorem}
+
+\end{samepage}
+
+\begin{theorem}[Finite-dimensional sharp lower bound]\label{thm:finitePrice}
+For lognormal and Gamma marginals, or more generally whenever
+\eqref{eq:score} holds, the minimum in \eqref{eq:sharpV} is
+\begin{equation}\label{eq:finite}
+ V(K)=\max_{\substack{p_i\ge0\\\sum_i p_i\le1}}
+ \left\{M-K\sum_i p_i-\sum_i
+ \int_{\sum_j p_j-p_i}^{1-p_i}Q_i(u)\dd u\right\}.
+\end{equation}
+Both extrema are attained. Nonnegative basket weights may be
+incorporated into the holding quantiles.
+\end{theorem}
+
+\begin{theorem}[Algorithm at fixed numerical accuracy]\label{thm:threshold}
+Suppose $n\ge2$ and \eqref{eq:score} holds. For a probability floor
+$\eta>0$ with $s=n\eta<1$, set $c=(n-1)\eta$ and
+\[
+ \eps_s=K_+s+\sum_i\int_0^s(-Q_i(u))_+\dd u,
+ \qquad R(c)=\sum_i\left[\int_c^1 Q_i(u)\dd u-(1-c)Q_i(c)\right].
+\]
+In the oracle model, scalar arithmetic, comparisons, integer floor and
+calls to marginal CDFs, quantiles and integrated quantiles (including
+negative parts and means) have unit cost.
+The algorithm in Section~\ref{sec:algorithm} uses $O(n)$ work per evaluation
+and returns a bracket of width at most $R(c)/k+\eps_s$ after $k\ge1$
+evaluations or earlier termination. If holdings are nonnegative and each
+mean is at most $A$, take $s$ with $K_+s\le\eps/2$ and
+$k=n(\lfloor 2A/\eps\rfloor+1)$. The width is at most $\eps$ and the
+worst-case arithmetic work is $O(n^2(1+A/\eps))$, hence $O(n^2)$ at
+fixed $A$, absolute accuracy $\eps>0$ and marginal evaluation costs.
+The costed evaluator in Lean has total cost at most $128(1+A/\eps)n^2$.
+\end{theorem}
+
+Let $\mathcal A$ be the class of functions $a:\R\to\R$ with $a(0)=0$
+and $0\le a(y)-a(x)\le y-x$ for $x\le y$.
+
+\begin{theorem}[Variational maximum for arbitrary marginals]\label{thm:variational}
+For arbitrary integrable marginals, including atoms and signed holdings,
+\begin{equation}\label{eq:variational}
+ V(K)=M-K+\max_{\substack{a_i\in\mathcal A,\ d\in\R\\
+ d\le\sum_i a_i(x_i)\ \forall x:\,\sum_i x_i=K}}
+ \left\{d-\sum_i\E a_i(X_i)\right\}.
+\end{equation}
+A maximising family and constant exist. For nonnegative holdings and
+$K>0$ one may restrict the functions to $[0,K]$, use $\min(X_i,K)$ in the
+expectations and take the constraint over nonnegative allocations
+summing to $K$.
+\end{theorem}
+
+\begin{corollary}[European basket options]\label{cor:basket}
+Let $X_i$ be terminal asset prices with risk-neutral marginals satisfying
+\eqref{eq:score} and nonnegative weights $w_i$. Write $M_w=\sum_i w_i\E X_i$
+and use the quantiles $w_iQ_i$ in $B_w(K)$. At risk-free rate $r$ and
+maturity $T$, the minimum call and put prices are
+\begin{equation}\label{eq:basket}
+ C_{\min}(K)=e^{-rT}B_w(K),\qquad
+ \mathrm{Put}_{\min}(K)=C_{\min}(K)+e^{-rT}(K-M_w).
+\end{equation}
+One joint law attains both minima at every strike. Any positive
+deterministic discount factor may replace $e^{-rT}$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:main} to $w_iQ_i$, which preserve \eqref{eq:score}.
+Divide the resulting positive-weight holdings by their weights and
+adjoin zero-weight assets with their prescribed laws. The put formula
+follows by put--call parity.
+\end{proof}
+
+In particular, prescribe Black--Scholes terminal marginals
+\[
+ X_i=S_i(0)\exp((r-q_i-\sigma_i^2/2)T+\sigma_i\sqrt T\,Z_i),
+ \qquad Z_i\sim N(0,1),
+\]
+where $S_i(0)$ is the spot, $q_i$ the continuous dividend yield and
+$\sigma_i>0$ the annualised volatility. The normal shocks have arbitrary
+joint law. Interpret $\Phi(\Phi^{-1}(u)+b)$ continuously at $u=0,1$
+as 0 and 1 respectively for finite $b$.
+
+\begin{corollary}[Explicit lognormal pricing formula]\label{cor:log}
+Under these marginal laws,
+\begin{equation}\label{eq:market}
+ \begin{aligned}
+ C_{\min}(K)=\max_{\substack{p_i\ge0\\P=\sum_i p_i\le1}}
+ \Big\{&\sum_i w_i S_i(0)e^{-q_iT}
+ \big[\Phi(\Phi^{-1}(p_i)+\sigma_i\sqrt T)\\
+ &\qquad+\Phi(\Phi^{-1}(P-p_i)-\sigma_i\sqrt T)\big]
+ -Ke^{-rT}P\Big\}.
+ \end{aligned}
+\end{equation}
+\end{corollary}
+\begin{proof}
+For $\log X_i\sim N(\mu_i,v_i^2)$ with $v_i=\sigma_i\sqrt T$,
+the score $G_i(z)=e^{\mu_i+v_i z}$ is convex.
+Completing the square gives
+$e^{\mu_i+v_i z}\ph(z)=e^{\mu_i+v_i^2/2}\ph(z-v_i)$.
+Hence the lower and upper integrals of length $u$ are respectively
+$m_i\Phi(Z(u)-v_i)$ and $m_i\Phi(Z(u)+v_i)$, where
+$m_i=e^{\mu_i+v_i^2/2}=S_i(0)e^{(r-q_i)T}$. Insert these in
+\eqref{eq:finite} and discount.
+\end{proof}
+
+\section{Universal inequality and Gaussian convexity}\label{sec:bound}
+
+Use uniform ranks $U_i$ on $(0,1)$ and set $X_i=Q_i(U_i)$.
+This represents every coupling: disintegrate the law of
+$(Q_i(U),U)$ over its first coordinate and draw the conditional rank
+given $X_i$, also when $F_i$ has atoms. For $0\le W\le1$, $\E W=q$,
+\[
+ \E[WQ_i(U_i)]\ge\int_0^q Q_i(u)\dd u .
+\]
+For $0<q<1$ this is the expectation of the nonnegative product
+$(W-\ind_{\{U_i<q\}})(Q_i(U_i)-Q_i(q))$; the endpoints are immediate.
+For a cut $p\in\cut$ set $e_i=\ind_{\{U_i>1-p_i\}}$, $g=\max_i e_i$,
+$b=\E g\le P$. Choose $W=g+(P-b)(1-g)/(1-b)$ if $P<1$ and $W=1$
+otherwise. Then $W\ge e_i$ and $\E W=P$. Applying the inequality to
+$W-e_i$, of mean $\ell_i(p)$, yields
+\begin{equation}\label{eq:tails}
+ \E(S-K)_+\ge\E[W(S-K)]\ge
+ \sum_i\left(\int_0^{P-p_i}Q_i(u)\dd u+
+              \int_{1-p_i}^1 Q_i(u)\dd u\right)-KP=\obj_K(p).
+\end{equation}
+This also follows from the convolution bound \cite[Theorem~1]{BLLW}
+using their parameters $(\beta_0,\beta_1,\ldots,\beta_n)=(1-P,p_1,\ldots,p_n)$.
+Equality holds if the exercise event (with arbitrary inclusion of
+$S=K$) is, in every coordinate, the union of the two retained rank tails.
+
+The inequality may be strict even when a least sum exists. For three
+fair Bernoulli marginals on $\{0,1\}$ at $K=3/2$, the tail sum for
+coordinate $i$ is $\min(p_i,1/2)+(P-p_i-1/2)_+$. If $P\le1/2$,
+the objective is $-P/2$. For $P>1/2$, put $h=P-1/2$; each tail sum
+is $\min(\max(p_i,h),1/2)$. According as zero or one, two, or three
+$p_i$ lie below $h$, their sum is bounded by $P+h$, $2h+1/2$, or $3h$,
+all at most $3P/2$. Thus $B(3/2)=0$. Every attainable integer-valued
+sum of mean $3/2$ has call payoff at least $1/4$, attained by the
+uniform coupling on the six binary vectors of sums one and two.
+This coupling is least in convex order by the secant inequality on
+the integers at 1 and 2.
+
+The equality criterion settles $n=1$ by upper ranks and $n=2$ by
+reflected ranks $U,1-U$: the sublevel set of $G_1(z)+G_2(-z)$ is an
+interval, hence also an interval of ranks, say $(a_0,b_0)$ with endpoints
+ignored. Take $p_1=1-b_0$, $p_2=a_0$, with $P=1$ for an empty
+sublevel and $P=0$ for the entire interval. For larger
+$n$ the following Gaussian inequality controls both the selection of
+central intervals and the moving tail cuts.
+
+\begin{lemma}\label{lem:add}
+For $m\ge2$, the domain $\sum_j\Phi(x_j)<1$ is convex and
+$H_m(x)=Z(\sum_j\Phi(x_j))$ is strictly convex and strictly increasing
+in each coordinate there.
+\end{lemma}
+\begin{proof}
+Set $k(u)=-Z(u)/\ph(Z(u))$. Then $k(1-u)=-k(u)$ and $u k(u)$ is
+positive and strictly decreasing on $(0,1/2)$, since with $x=-Z(u)>0$
+\[
+ u k(u)=\int_0^\infty e^{-t-t^2/(2x^2)}\dd t .
+\]
+For $m=2$ the domain is $x_1+x_2<0$. Along an affine line let
+$a=\Phi(x_1)$, $b=\Phi(x_2)$, $c=1-a-b$ and $h=Z(a+b)$.
+Differentiation gives $\ph(h)h''=k(a)(a')^2+k(b)(b')^2+k(c)(c')^2$.
+The velocities sum to zero. If all three ranks are at most $1/2$,
+this is strictly positive on a nonconstant line. Otherwise relabel
+them so $c>1/2$. The monotonicity above gives
+$1/k(a)+1/k(b)<1/k(a+b)$; Cauchy--Schwarz then gives strict positivity.
+Induct by composing $H_2$ with $(H_{m-1},x_m)$ on the convex domain
+$H_{m-1}(x_1,\ldots,x_{m-1})+x_m<0$. Strict increase in each argument
+preserves the strict convexity in any varying block.
+\end{proof}
+
+\section{Attainment of the cut bound}\label{sec:attain}
+
+Assume first that $n\ge3$ and the scores are $C^1$, bounded below,
+strictly convex with positive derivative, and unbounded above.
+Put $I_i(p)=(P-p_i,1-p_i)$, $J(p)=\sum_i\int_{I_i(p)}Q_i$ and
+$A(p)=J(p)/(1-P)$ for $P<1$. The identity
+$\obj_K(p)=M-K+(1-P)(K-A(p))$ suggests minimising the mean sum in
+the middle. Its minimum $a$ is the desired bottom of the support.
+To achieve $a$ with mean $a$ on the middle intervals their sum
+must be constant. Write
+\[
+ L_i(p)=Q_i(P-p_i),\qquad
+ T_i(p)=Q_i(1-p_i)+\sum_{j\ne i} L_j(p).
+\]
+
+The function $A$ has an interior minimiser $p^0$. To see this, take a
+convergent minimising sequence in the closed simplex. At $P=1$ a zero
+coordinate would force its middle average to infinity. If all $p_i>0$
+there, set $x_i=1-p_i$ and replace $p_i$ by $p_i-h/n$. The new middle
+average in coordinate $i$ is
+$Q_i(x_i)+h(1/n-1/2)Q_i'(x_i)+o(h)$, strictly improving the sum.
+Thus $P<1$ at the limit. A zero coordinate can be increased slightly,
+removing an upper slice of arbitrarily large average and lower slices
+bounded below; this again improves $A$. At the minimiser,
+$\partial_i J=-T_i$ and $\partial_i A=(A-T_i)/(1-P)$, so
+\begin{equation}\label{eq:critical}
+ T_i(p^0)=a=A(p^0),\qquad
+ Q_i(1-p_i^0)-L_i(p^0)=a-\sum_j L_j(p^0)=d>0.
+\end{equation}
+All the central intervals have the same width $d$ in holding values.
+
+\begin{lemma}[Central coupling]\label{lem:central}
+Let $z_i:[0,1]\to\R$ be continuous, nondecreasing and concave,
+$s_i(x)=\Phi(-z_i(x))$, $p_i=s_i(1)$ and $P=\sum_i p_i$. Suppose
+\begin{equation}\label{eq:central}
+ P<1,\qquad s_i(0)+P-p_i\le1\quad(1\le i\le n),\qquad
+ \sum_i\int_0^1s_i(x)\dd x=1.
+\end{equation}
+There is a constant-sum coupling $\sum_iY_i=1$ of laws on $[0,1]$
+with survivals $(s_i(x)-p_i)/(1-P)$, $0<x<1$.
+\end{lemma}
+
+For \eqref{eq:critical} take $z_i(x)=G_i^{-1}(L_i(p^0)+dx)$.
+These are concave with endpoint ranks $P^0-p_i^0$ and $1-p_i^0$.
+The endpoint constraints are equalities and the mean constraint
+follows from $A(p^0)=a$. The lemma gives a joint law of ranks
+$U_i=\Phi(z_i(Y_i))$, each uniform on $I_i(p^0)$, such that
+\[
+ \sum_i Q_i(U_i)=\sum_i L_i(p^0)+d\sum_iY_i=a
+ \quad\text{almost surely}.
+\]
+Give this law mass $1-P^0$.
+
+\subsection*{Proof of the central coupling lemma}
+
+For survivals $s$ on $[0,1]$ write $\err(s)$ for the minimum of
+$\E(1-\sum_i X_i)_+$ over their couplings. The endpoint limits
+$s_i(1)$ and $1-s_i(0)$ specify the masses at one and zero. Compactness gives a minimum.
+The cost is convex in simultaneous marginal mixtures, nonincreasing
+in each marginal in stochastic order, and
+\begin{equation}\label{eq:lip}
+ |\err(s)-\err(v)|\le\sum_i\|s_i-v_i\|_1.
+\end{equation}
+Indeed, rank lifting and quantile replacement change the expected put
+by at most the sum of the expected absolute coordinate differences,
+equal to the integrated absolute survival differences.
+
+Put $r_i=(s_i-p_i)/(1-P)$. The endpoint constraints ensure $0\le r_i\le1$ and
+\begin{equation}\label{eq:decomp}
+ \err(s)=(1-P)\err(r).
+\end{equation}
+For the upper bound, place mass $p_i$ at the $i$th unit vertex and
+the remaining mass on an optimiser for $r$. For the reverse, condition
+an optimiser for $s$ on all coordinates being less than one. Its
+probability $b\ge1-P$, the put vanishes outside it, and the conditional
+survivals are at most $(s_i-p_i)/b\le r_i$. Stochastic monotonicity
+gives the lower bound. This identity needs no mean constraint.
+Under \eqref{eq:central} the $r_i$ have total mean one, so
+$\err(s)=0$ is sufficient for a constant sum.
+
+Suppose a positive error is possible and maximise $\err$ over
+families satisfying \eqref{eq:central} in dimensions at most $n$.
+A maximising sequence in a fixed dimension has a subsequence whose
+endpoint masses converge and whose marginal laws converge weakly on
+$[0,1]$. Survivals converge in $L^1$, so means and error pass to the limit.
+The limiting $P<1$ by \eqref{eq:decomp}. For a vanishing $p_i$, the
+endpoint score tends to infinity. Concavity forces the limiting survival
+to be a step from one to zero: if it is less than one at a continuity
+point $x$, the scores tend to infinity at all $y>x$.
+If every $p_i$ vanishes, all variables become deterministic with sum one.
+If some $p_j>0$, the endpoint inequalities bound the sequence of
+$s_i(0)$ away from one in every vanishing-$p_i$ coordinate. Its
+deterministic limit must therefore be zero. Delete these coordinates.
+With at least two retained coordinates, the endpoint constraints
+uniformly bound all their scores from above and below. Concavity gives
+equicontinuity on $[\delta,1]$ for each $\delta>0$; diagonal extraction
+and right-continuous extension at zero give a family satisfying
+\eqref{eq:central} with maximal positive error $E$.
+One remaining coordinate has zero error by its mean. In dimension
+two, concavity and the endpoint inequalities give
+$z_1(x)+z_2(1-x)\ge0$ and hence $s_1(x)+s_2(1-x)\le1$.
+The mean condition forces equality and the reflected coupling has
+constant sum. Thus the maximal positive error would occur in
+dimension at least three.
+
+Write $h(u)=\Phi(-u)$. For scores in a compact interval, a common
+vertical shift restores a total mean error $\delta$ with shift
+$O(\delta)$, since the derivative of the total mean with respect to
+the shift is $-\sum_i\int_0^1\ph(z_i(x))\dd x$, bounded away from zero.
+This correction preserves the shape conditions.
+
+\emph{Strict endpoint inequalities.}
+Let $\kappa=1/n$. Choose $\epsilon>0$ small and nonzero constants $B_i$
+with $\sum_i B_i\int_0^1\ph(z_i)(1-\epsilon z_i)=0$ (take the first
+$n-1$ constants equal to one and solve for the last). Set
+\[
+ v_i(u)=B_i(1-\epsilon u),\qquad
+ w_i(u)=\tfrac12 u v_i(u)^2+\frac{\kappa-h(u)}{\ph(u)}.
+\]
+On the compact score interval, $1-\epsilon u>0$ and
+$-2\epsilon+3\epsilon^2u<0$. Scaling the $B_i$ together makes $w_i$
+concave, since the first term has second derivative
+$B_i^2(-2\epsilon+3\epsilon^2u)$ and the second has bounded second
+derivative. For small signed $t$, $u+t v_i(u)+t^2w_i(u)$ is increasing
+and concave. Compose with $z_i$ and use $h'=-\ph$, $h''(u)=u\ph(u)$:
+\[
+ h(u+t v_i(u)+t^2w_i(u))
+   =h(u)-t\ph(u)v_i(u)+t^2(h(u)-\kappa)+O(|t|^3).
+\]
+Both correction terms integrate and sum to zero. Restore the mean
+by a shift $O(|t|^3)$; strict slack ensures admissibility of the
+resulting $s^t$. Averaging the two signs gives
+$s=(s^t+s^{-t})/[2(1+t^2)]+t^2\kappa/(1+t^2)+O(|t|^3)$.
+The constant family $\kappa$ is realised by uniform mass on the unit
+vertices with zero error. Convexity, maximality and \eqref{eq:lip}
+give $E\le E/(1+t^2)+O(|t|^3)$, impossible for $E>0$.
+
+\emph{Active endpoint inequalities.}
+Let $J_0$ be the active rows. Contract the score domains by setting
+$z_i^t(x)=z_i(tc_i+(1-t)x)$ for a probability vector $c$ supported
+on $J_0$. We first find $c$ making each endpoint slack at least
+$\delta t$ for some $\delta>0$ and small $t>0$.
+
+Let $b_i=z_i'(1-)$, $l_j=z_j'(0+)$, where the latter may be infinite.
+For active $j$, $s_j(0)-p_j=1-P>0$, so $l_j>0$. Put
+$F=\{j\in J_0:l_j<\infty\}$, $A_j=\ph(z_j(0))l_j$ for $j\in F$,
+and $B_i=\ph(z_i(1))b_i$. The derivative of slack in a finite row is
+$g_j(c)=A_jc_j-\sum_{i\ne j}B_i(1-c_i)$, and in an infinite-slope row
+is $+\infty$ if $c_j>0$. If $F$ is empty use uniform $c$ on $J_0$.
+Otherwise minimise
+$\sum_{j\in F}A_jc_j^2-\sum_i B_i(1-c_i)^2$ on the simplex supported
+on $F$. Moving weight from a positive $c_j$ to another finite row
+shows that $g_j$ is minimal on the support. If the minimum is positive,
+mix slightly with uniform weights on $J_0$ and obtain positive slack
+derivatives in every active row.
+
+Suppose instead $A_jc_j\le\sum_{i\ne j}B_i(1-c_i)$ for all $c_j>0$.
+Define
+\[
+ P_i(v)=\Phi(-z_i(1)+vb_i(1-c_i)),\quad
+ q_i(v)=1-\sum_{k\ne i}P_k(v),\quad V_i(v)=P_i'(v).
+\]
+Some coordinate moves by the assumed inequality and $A_jc_j>0$ on
+the support. Let $T_0$ be the first time the total reaches one;
+it exists since a moving coordinate tends to one and others stay
+positive. Write $R_i(u)=|\{x\in(0,1):s_i(x)>u\}|$.
+The endpoint bounds and the mean imply
+$\sum_i\int_{p_i}^{q_i(0)}R_i(u)\dd u=1-P$.
+Split each integral where $P_i(T_0)=q_i(T_0)$ and substitute the
+moving endpoints to get
+\begin{equation}\label{eq:area}
+ 1-P=\int_0^{T_0}\sum_i V_i(v)
+ \left[R_i(P_i(v))+\sum_{j\ne i}R_j(q_j(v))\right]\dd v .
+\end{equation}
+If $V_i(v)>0$, then $b_i>0$, $c_i<1$; the supporting line at one
+gives $R_i(P_i(v))\ge1-v(1-c_i)$. For $c_j>0$, activity and the
+assumed inequality give
+$f_j(0)=z_j(0)$ and $f'_j(0)\ge l_j c_j>0$ for
+$f_j(v)=Z(\sum_{k\ne j}P_k(v))$. Lemma~\ref{lem:add} implies
+$f_j(v)>z_j(0)+v l_j c_j$ for $0<v<T_0$ (at least one argument
+moves); also $f_j(v)<z_j(1)$ there. Hence $vc_j<1$ and the supporting
+line at zero gives $z_j(vc_j)<f_j(v)$, so
+$R_j(q_j(v))>vc_j$. Since some $j\ne i$ has $c_j>0$, the bracket
+in \eqref{eq:area} exceeds one whenever $V_i(v)>0$. Its integral
+therefore exceeds $\int_0^{T_0}\sum_i V_i(v)\dd v=1-P$, a contradiction.
+This proves the existence of the contraction direction.
+
+Let $s_i^t=h\circ z_i^t$, $p_i^t=s_i^t(1)$ and $P^t=\sum_i p_i^t<1$.
+Take an optimiser $Y$ for $(s_i^t-p_i^t)/(1-P^t)$ before correcting
+the mean. Give mass $1-P^t$ to $tc+(1-t)Y$ and $p_i^t$ to vertex $i$.
+Its cost and mean sum are $(1-t)\err(s^t)$ and
+$t+(1-t)\sum_i\int_0^1s_i^t$. Its marginal survivals $\widetilde s_i$
+agree with $s_i$ between $tc_i$ and $tc_i+1-t$; the bottom strip
+is constant $1-P^t+p_i^t$ and the top strip $p_i^t$.
+The strips have lengths at most $t$. Continuity at one gives
+$o(1)$ top discrepancies; a positive bottom strip requires activity
+and hence also has discrepancy $o(1)$. Therefore
+$\sum_i\|\widetilde s_i-s_i\|_1=o(t)$.
+The mean error of $s^t$ is $o(t)$, so the vertical shift restores it
+while preserving the slack of order $t$. Maximality and \eqref{eq:lip}
+give $\err(s^t)\le E+o(t)$ and
+$E\le(1-t)\err(s^t)+o(t)\le(1-t)E+o(t)$, a contradiction.
+Together with \eqref{eq:decomp} this proves Lemma~\ref{lem:central}.
+\hfill$\square$
+
+\subsection*{Coupling the remaining ranks}
+
+For $s\ge a$, the set $\mathcal F_s=\{0<p_i\le p_i^0:T_i(p)\le s\}$
+(the inequalities hold in all rows) is nonempty and compact by the
+unbounded upper quantiles and lower bounds. If $p\le q$ and $p_i=q_i$,
+then $T_i(p)\le T_i(q)$. Coordinatewise minima preserve feasibility;
+taking the minima of individual coordinate minimisers gives the
+least vector $p(s)$. All row constraints are tight because a slack
+coordinate could be decreased. Nested sets and row comparison
+give strictly decreasing $p_i(s)$, tending to zero as $s\to\infty$,
+and right continuity follows by compactness.
+
+Interpolate cuts by $\rho_i(t)=\Phi((1-t)Z(p_i)+tZ(q_i))$.
+Lemma~\ref{lem:add} and convexity of $G_i$ show
+$T_i(\rho(t))\le(1-t)T_i(p)+tT_i(q)$, strictly in the interior
+if $p_i\ne q_i$. Interpolate from $p(s)$ to $p^0$ for $s>a$;
+then $p(s)\le p((1-t)s+ta)\le\rho(t)$, proving left continuity.
+For $p\in\mathcal F_a$, interpolate to $p^0$ and differentiate
+$J(\rho(t))-a(1-\sum_i\rho_i(t))$. The derivative
+$\sum_i(a-T_i(\rho(t)))\rho_i'(t)$ is strictly positive if
+$p\ne p^0$. The expression is nonnegative by minimality of $a$
+and ends at zero, forcing $p=p^0$. Thus $p(a)=p^0$.
+
+For $0<u<p_i^0$, let $\tau_i(u)$ satisfy $p_i(\tau_i(u))=u$.
+Give branch $i$ Lebesgue mass $\dd u$ and ranks
+\[
+ U_i=1-u,\qquad U_j=\ell_j(p(\tau_i(u)))\quad(j\ne i).
+\]
+The sum on the branch is $\tau_i(u)$; its mass above $s$ is $p_i(s)$.
+Branch $j$ supplies uniform ranks on $(1-p_j^0,1)$ and the other
+branches supply uniform ranks on $(0,\ell_j(p^0))$, since their mass
+below $\ell_j(p(s))$ is $\sum_{i\ne j}p_i(s)=\ell_j(p(s))$.
+The central coupling fills the middle, giving uniform marginals.
+For $K\ge a$, exercise on the branches is exactly the two tails of
+$p(K)$ in every coordinate. For $K<a$ every sum is at least $a$ and
+the call is $M-K$ (take $P=1$). The equality criterion in
+Section~\ref{sec:bound} proves simultaneous attainment.
+
+\subsection*{General marginals and convex order}
+
+For a general convex nondecreasing score $G$, approximate by
+\[
+ G_m(z)=m\int_0^{1/m}\max\{G(z-u),-m\}\dd u+e^z/m .
+\]
+These satisfy the smooth assumptions by differentiation of the
+average and the exponential term. They converge pointwise and are
+bounded below by $b+cz-|c|$ for any supporting line $b+cz$ of $G$,
+and above by $\max(G(z),0)+e^z$. Dominated convergence under the
+normal law gives $L^1$ convergence of the corresponding quantiles.
+Write $\Delta_m$ for the sum of the marginal $L^1$ errors.
+
+Take a weakly convergent subsequence of the optimal rank laws on
+$[0,1]^n$ before selecting any strike. The limit has uniform marginals.
+The expected payoff changes by at most $\Delta_m$ uniformly over
+rank laws; the cut maxima change by at most $2\Delta_m$ by
+\eqref{eq:obj}. Approximate each fixed limiting quantile in $L^1$
+by continuous functions on $[0,1]$. The payoff of these functions is
+bounded continuous and the $L^1$ error is uniform in the rank laws.
+Consequently the weak limit attains $B(K)$ for all real strikes.
+
+All sums have mean $M$. A finite convex function is the supremum of
+its supporting lines at a countable dense set of points. Finite maxima
+of these lines are affine functions plus nonnegative combinations
+of calls. Include a fixed supporting line from the start; subtract it
+and apply monotone convergence to the resulting nonnegative functions.
+The call comparisons thus give even general integrable convex payoff
+comparisons $S^\star\cx S$. Dominated convergence of the strike right difference
+quotients gives $B'_+(K)=-\Prob(S^\star>K)$. Two least sums thus have
+the same distribution. This proves Theorem~\ref{thm:main};
+Theorem~\ref{thm:finitePrice} follows, with Gamma convexity proved below.
+
+\section{Gamma marginals and complete mixability}\label{sec:gamma}
+
+For a Gamma law of shape $\alpha>0$, unit scale suffices since
+positive scaling preserves convexity. Its density is
+$f(x)=x^{\alpha-1}e^{-x}/\Gamma(\alpha)$, $x>0$.
+The score $G=F^{-1}\circ\Phi$ is smooth and strictly increasing, with
+$G'(z)=\ph(z)/f(G(z))>0$ and $G(-\infty)=0$, $G(\infty)=\infty$.
+For a line $az+b$, $a>0$, put
+$D(x)=F(x)-\Phi((x-b)/a)$ and
+$L(x)=\log(af(x)/\ph((x-b)/a))$ for $x>0$. Then
+\[
+ L'(x)=(\alpha-1)/x-1+(x-b)/a^2 .
+\]
+Since $xL'(x)$ is a quadratic with positive leading coefficient, Rolle's
+theorem gives at most three distinct zeros of $L$, exactly the zeros of
+$D'$. We have $D(0)<0$ and $D(\infty)=0$. As $L(x)\to\infty$,
+$D'$ is eventually positive, so $D$ is eventually negative. If $D$
+were positive at two points separated by a nonpositive point, the mean
+value theorem, applied also from zero and to a later negative value,
+would force successive signs $+,-,+,-,+$ of $D'$. Continuity would give
+four distinct zeros, a contradiction. Thus $\{x>0:D(x)>0\}$ is an
+interval, possibly empty. For $x=az+b>0$, $G(z)<x$ is equivalent to
+$D(x)>0$ by strict monotonicity of $F$; for $x\le0$ the inequality is
+impossible. Hence $\{z:G(z)<az+b\}$ is an interval, possibly empty.
+A chord of $G$ has positive slope. Raising it by $\epsilon>0$ places
+both endpoints in this interval, hence every point between them lies
+below the raised chord. Letting $\epsilon\downarrow0$ proves convexity.
+An affine segment would give an interval of zeros of $D'$, which is
+impossible. This proves strict convexity for every positive shape and scale.
+
+For a common Gamma or lognormal quantile $Q$, write
+\[
+ H(c)=Q(1-c)+(n-1)Q((n-1)c),\quad
+ A_c=\frac{n}{1-nc}\int_{(n-1)c}^{1-c}Q(u)\dd u
+     =\frac{1}{1/n-c}\int_c^{1/n}H(v)\dd v .
+\]
+For $n\ge3$, $H(\Phi(z))=G(-z)+(n-1)G(H_{n-1}(z,\ldots,z))$
+is strictly convex on $z\le Z(1/n)$, diverges at the left end and
+$H'(1/n)=((n-1)^2-1)Q'(1-1/n)>0$. Thus $H$ decreases to an interior
+minimum and then increases. The difference
+$(1/n-c)(A_c-H(c))=\int_c^{1/n}(H(v)-H(c))\dd v$ starts at
+$-\infty$, increases strictly while $H$ decreases and is positive
+on the increasing part. Hence there is exactly one interior root
+$c_n$ of $H(c)=A_c$, the cutoff of \cite{BJW}.
+
+At $p_i=c_n$ the corner sums equal the middle average $A_{c_n}$.
+Lemma~\ref{lem:central} gives $n$-complete mixability of the
+conditional law on $[Q((n-1)c_n),Q(1-c_n)]$. The $n$ branches at ranks
+$1-u$ in one coordinate and $(n-1)u$ in the others have sum $H(u)$,
+strictly decreasing up to $c_n$. Joining these branches to the middle
+gives the least sum, of law
+\[
+ H(U/n)\ind_{\{U<nc_n\}}+A_{c_n}\ind_{\{U\ge nc_n\}},\qquad
+ U\sim\mathrm{Unif}(0,1).
+\]
+These are the central complete mixability and homogeneous sharpness
+assertions of \cite[Theorem~3.2 and Conjecture~6.1]{BJW}.
+For $n=2$ the cutoff is $1/2$ (opposite ranks), and for $n=1$ it is
+$1$ (the original law); the central interval has zero mass in these
+cases, with a point mass as its limiting conditional law.
+The homogeneous Gamma result for shape $\alpha\le1$ is also covered
+by the decreasing-density case of \cite[Proposition~3.4(iii)]{BJW}.
+For unequal marginals the mixture $\bar F=n^{-1}\sum_i F_i$ in
+\cite[Theorem~3.5]{BJW} admits every attainable sum for the original
+marginals by random permutation. The reverse inclusion may fail;
+our heterogeneous result fixes the original individual laws.
+Sharpness of the heterogeneous mixture bound remains a separate
+assertion.
+
+\section{Variational maximum and numerical algorithm}\label{sec:algorithm}
+
+\subsection*{Arbitrary integrable marginals}
+For the functions and constant in Theorem~\ref{thm:variational},
+increase coordinates $y_i$ until their sum is $K$ when $\sum_i y_i\le K$,
+or decrease them when $\sum_i y_i>K$. The slope bounds give
+\[
+ d-\sum_i a_i(y_i)\le(K-\sum_i y_i)_+.
+\]
+Expectations and parity prove one inequality. For finite supports $S_i$,
+linear programming duality for the minimum put gives potentials
+$f_i:S_i\to\R$ whose expected sum equals that minimum and
+$\sum_i f_i(t_i)\le(K-\sum_i t_i)_+$. Extend by
+$g_i(x)=\max_{t\in S_i}\{f_i(t)-(x-t)_+\}$. Each extension dominates
+$f_i$, is nonincreasing and 1-Lipschitz, and remains feasible because
+$(K-\sum_i t_i)_+\le(K-\sum_i x_i)_++\sum_i(x_i-t_i)_+$.
+Set $a_i(x)=g_i(0)-g_i(x)$ and $d=\sum_i g_i(0)$. Feasibility of
+$\sum_i g_i(x_i)$ on the hyperplane gives the required constraints;
+its expectation is at least the finite dual optimum.
+For general laws approximate quantiles by finite-valued functions in
+$L^1$. Both the minimum put (via coupled ranks) and the dual objective
+are Lipschitz in the sum of these $L^1$ distances. Equality follows.
+
+A maximising sequence has $|a_i(x)|\le|x|$ and equicontinuous
+functions; $d\le |K|$ by testing $x_i=K/n$, and $d$ is bounded below
+along the sequence by integrability and convergence of the objective.
+Arzelà--Ascoli and diagonal extraction give locally uniform limits
+and a convergent subsequence of constants. The constraints are closed
+and dominated convergence preserves the expectations, giving
+attainment. For nonnegative holdings capping each at $K>0$ preserves
+the put, and any capped coupling lifts by conditioning to the original
+marginals. The constraint then need only cover nonnegative allocations
+summing to $K$. Indeed functions on $[0,K]$ extend constantly outside
+that interval; for an arbitrary real allocation of sum $K$, its
+coordinatewise clipped vector has total at least $K$, and monotonicity
+gives feasibility. This proves Theorem~\ref{thm:variational}.
+
+\subsection*{Threshold iteration}
+
+Under \eqref{eq:score} each $Q_i$ is continuous and strictly increasing
+except possibly on an initial flat part. Write $B_\eta(K)$ for the
+maximum over $p_i\ge\eta$, $P\le1$. Raising a cut to the floor
+increases the mass by at most $s=n\eta$; if this exceeds one, first
+increase only as far as the face $P=1$, of value $M-K$, which is also
+available on the restricted simplex. The retained tail slices in each
+marginal increase in total length by at most $s$. From
+\eqref{eq:tails}, the loss in objective is bounded by $K_+s$ plus
+the integral of each negative quantile part over its lowest $s$ ranks.
+Hence $0\le B(K)-B_\eta(K)\le\eps_s$.
+
+With $\overline F_i=1-F_i$ and $c=(n-1)\eta$, iterate
+\begin{equation}\label{eq:update}
+ \begin{aligned}
+ H_i^{(0)}&=K-\sum_{j\ne i}Q_j(c),&
+ p_i^{(k)}&=\max\{\eta,\overline F_i(H_i^{(k)})\},\\
+ \ell_i^{(k)}&=\sum_{j\ne i}p_j^{(k)},&
+ H_i^{(k+1)}&=K-\sum_{j\ne i}Q_j(\ell_j^{(k)}).
+ \end{aligned}
+\end{equation}
+Stop with the restricted face value if $P^{(k)}\ge1$, before evaluating
+lower quantiles. If $B_\eta(K)>M-K$, any restricted maximiser $q$ is off
+the face. Increasing any coordinate from the right gives $T_i(q)\le K$.
+Put $H_i^\star=K-\sum_{j\ne i}Q_j(\ell_j(q))$. The continuous quantile
+identity $Q_i(u)\le x\iff u\le F_i(x)$ on $0<u<1$ gives
+$\max(\eta,\overline F_i(H_i^\star))\le q_i$, including at atoms.
+The initial thresholds lie above $H^\star$, and the update preserves this
+order because survivals decrease and quantiles increase. Thus the cuts stay
+below $q$ and stopping implies $B_\eta(K)=M-K$. The cuts increase while
+the iteration continues, starting from the floor before the first evaluation.
+
+For a feasible cut let $f_i=H_i^{(k)}-H_i^{(k+1)}$ and
+$e=\max(0,\sum_i f_i/(n-1))$. Each $f_i$ is nonnegative, and
+$e=\sum_j[Q_j(\ell_j^{(k)})-Q_j(\ell_j^{(k-1)})]$ with
+$\ell_j^{(-1)}=c$, so $f_i\le e$. Interpolate the normal scores of the
+current cut to those of an off-face maximiser. Convexity of $T_i$ along
+this path follows from Lemma~\ref{lem:add} (for $n=2$ the lower-rank score
+is affine). The quantile identity gives $T_i(p)-K\le f_i$, while
+$T_i(q)\le K$. Integrating the objective derivatives $T_i-K$ along the
+increasing cuts bounds the gap by $(1-P)e$. Including the face gives
+\begin{equation}\label{eq:bracket}
+ \max\{M-K,\obj_K(p)\}\le B_\eta(K)
+ \le\max\{M-K,\obj_K(p)+(1-P)e\}.
+\end{equation}
+The bracket width is at most
+$\sum_j(1-\ell_j^{(k)})[Q_j(\ell_j^{(k)})-Q_j(\ell_j^{(k-1)})]$.
+For $R_j(x)=\int_x^1 Q_j(u)\dd u-(1-x)Q_j(x)$, monotonicity gives
+$R_j(a)-R_j(b)\ge(1-b)(Q_j(b)-Q_j(a))$ for $0<a\le b<1$.
+These differences telescope and $R_j\ge0$, so the sum of the first $k$
+widths is at most $R(c)$. The tightest bracket retains the largest lower
+endpoint and smallest upper endpoint at every evaluation, and has width
+at most $R(c)/k$. Adding $\eps_s$ to its upper endpoint encloses $B(K)$.
+When the face is optimal the global width bound also follows directly from
+the face value. The algorithm intersects the retained upper bound with
+the retained lower bound plus $R(c)/k$ before adding the floor error.
+
+Each iteration uses $n$ CDF and at most $n$ quantile evaluations. Shared
+sums are computed once. The objective uses two integrated quantiles per
+holding. Lean's costed evaluator accumulates unit charges for each
+arithmetic operation, comparison and oracle call, and agrees with the
+mathematical bracket. The iteration costs at most $16n+13$ per evaluation;
+the fixed-accuracy calculation, including initialisation and final
+correction, costs at most $12n+23+k(16n+13)$.
+Vector storage and structural recursion are bookkeeping in this model.
+For lognormal marginals the integrals use normal CDFs and quantiles as in
+Corollary~\ref{cor:log}. The bound concerns exact-real arithmetic work;
+bit complexity and floating-point runtime require separate analyses.
+Under \eqref{eq:score}, for nonnegative holdings with means at most $A$,
+$R(c)\le nA$ and $\eps_s=K_+s$; take $s=\tfrac12\min(1,\eps/(K_++1))$.
+The number of evaluations and total work are therefore as in
+Theorem~\ref{thm:threshold}. With signed holdings the error depends on
+$R(c)$ and the negative parts, as stated there.
+A separate exhaustive grid search over $p_i=j_i/m$, with $j_i$
+nonnegative integers and $\sum_i j_i\le m$, converges by rounding down an optimal cut and using continuity.
+
+\section{Numerical illustration}\label{sec:finance}
+
+We use the six-stock example of Abou Daya, Bernard and Vanduffel
+\cite[Tables~1 and~3, pp.~21--22]{ABV}. Each stock has spot 100,
+weight $1/6$ and maturity $T=0.5$ years. The annualised volatilities are
+$(91.5,75.5,82.5,35.5,20,15)\%$. The marginal means are 100 and the
+comparison is undiscounted, as in their numerical example.
+
+\begin{table}[htbp]
+\centering
+\caption{Minimum call prices for the six-stock benchmark.
+The first two price columns are the published bounds $HV^{\mathrm{ex}}$
+and $BV^{\mathrm{ex}}$ in \cite[Table~3, p.~22]{ABV}.}
+\label{tab:prices}
+\begin{tabular}{rrrr}
+\toprule
+Strike & Published lower bound & Published upper bound & Computed minimum\\
+\midrule
+100 & 0.32733 & 0.32737 & 0.3273297152\\
+110 & 0.14114 & 0.14114 & 0.1411424752\\
+120 & 0.06983 & 0.06984 & 0.0698447881\\
+130 & 0.03758 & 0.03758 & 0.0375809525\\
+140 & 0.02146 & 0.02146 & 0.0214615464\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Their bounds apply to the continuous lognormal marginals. At strike 100,
+Corollary~\ref{cor:log} and the threshold algorithm give the certified interval
+\[
+ [\,0.32732971521880621949,\ 0.32732971521880621950\,].
+\]
+All computed minima in Table~\ref{tab:prices} agree with the published
+bounds to their displayed precision. The latter are rounded to five decimal
+places, which accounts for the small apparent differences at interval endpoints.
+
+For the numerical certificate we use 192-bit Arb interval arithmetic with
+probability floor $\eta=2^{-100}$. Each survival evaluation in
+\eqref{eq:update} is rounded down, retaining a feasible cut at or above the floor
+and below an off-face restricted maximiser by the same monotonicity argument.
+After 160 evaluations we bound each $T_i(p)-K$ from above and take the maximum
+of these bounds and zero as the residual $e$ in \eqref{eq:bracket}. This
+certifies the restricted optimum by the ordered-score interpolation argument,
+with the face value included. Adding $K_+n\eta$ to the upper endpoint
+encloses the unrestricted optimum. All 41 integer strikes from 100 to 140
+have outward-rounded interval widths below $10^{-19}$.
+The reported cut probabilities are approximate floor-restricted iterates.
+At strike 100 the sixth cut equals $\eta\approx7.88860905221\times10^{-31}$.
+An independent solution of the corner-level equations without the floor
+estimates the unrestricted sixth cut as $7.49306740996\times10^{-38}$
+and corroborates the computed minima using complementary middle-rank
+integrals.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.85\linewidth]{prices.pdf}
+\caption{Minimum call price for the six-stock benchmark and comparison at
+strike 100 with the rounded bounds from \cite[Table~3]{ABV}.}
+\label{fig:prices}
+\end{figure}
+
+\newpage
+\section*{Formalisation and reproducibility}
+The \href{https://github.com/alexreddel/basket-option-lower-bound}{repository}
+collects the principal statements in
+\texttt{LeanProof/MainTheorems.lean}, with their definitions in
+\texttt{LeanProof/Definitions.lean} and supporting proofs by topic in
+\texttt{LeanProof/Proofs/}. The library compiles under Lean 4.36.0.
+The five principal declarations, including functional duality and attainment,
+finite-dimensional maximisation, threshold convergence and accumulated
+arithmetic cost, convex order and explicit lognormal pricing, depend only on the
+standard axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. GitHub Actions checks the build and reports these axiom
+dependencies. The costed threshold implementation is in
+\texttt{LeanProof/Algorithm/Costed.lean}. The Gamma and homogeneous cutoff proofs and market
+parametrisation are mathematical arguments in the manuscript.
+Numerical enclosures and estimates are computed independently of Lean;
+\texttt{numerics/README.md} gives reproduction instructions for
+Table~\ref{tab:prices} and Figure~\ref{fig:prices}.
+
+\subsection*{Acknowledgement}
+This is a research project of Alex Reddel. ChatGPT and Codex were
+used extensively in developing the mathematical arguments, producing
+the Lean formalisation, implementing the numerical calculations and
+preparing the manuscript. The manuscript was written by ChatGPT.
+
+\begin{thebibliography}{99}
+\bibitem{ABV}
+M.~H. Abou Daya, C. Bernard and S. Vanduffel,
+\href{https://arxiv.org/pdf/2611.26119}{\emph{Feasible sub-replicating portfolios for basket options via the block rearrangement algorithm}},
+arXiv:2611.26119 (2026).
+
+\bibitem{AOW}
+I. Arab, P.~E. Oliveira and T. Wiklund,
+\href{https://www.mat.uc.pt/preprints/ps/p2016.pdf}{\emph{Convex transform order of beta distributions with some consequences}},
+Universidade de Coimbra, Preprint 20--16 (2020).
+
+\bibitem{BJW}
+C. Bernard, X. Jiang and R. Wang,
+\href{https://sas.uwaterloo.ca/~wang/papers/2014Bernard-Jiang-Wang-IME.pdf}{\emph{Risk aggregation with dependence uncertainty}},
+Insurance Math. Econom. \textbf{54} (2014), 93--108.
+
+\bibitem{BLLW}
+J. Blanchet, H. Lam, Y. Liu and R. Wang,
+\href{https://sas.uwaterloo.ca/~wang/papers/2024Blanchet-Lam-Liu-Wang-OR.pdf}{\emph{Convolution bounds on quantile aggregation}},
+Oper. Res. \textbf{73} (2025), 2761--2781.
+
+\bibitem{HLW}
+D. Hobson, P. Laurence and T.-H. Wang,
+\href{https://warwick.ac.uk/fac/sci/statistics/staff/academic-research/hobson/publications/basketl.pdf}{\emph{Static-arbitrage optimal subreplicating strategies for basket options}},
+Insurance Math. Econom. \textbf{37} (2005), 553--572.
+
+\bibitem{JHW}
+E. Jakobsons, X. Han and R. Wang,
+\href{https://sas.uwaterloo.ca/~wang/papers/2016Jakobsons-Han-Wang-SAJ.pdf}{\emph{General convex order on risk aggregation}},
+Scand. Actuar. J. \textbf{2016} (2016), no.~8, 713--740.
+
+\bibitem{WW11}
+B. Wang and R. Wang,
+\href{https://sas.uwaterloo.ca/~wang/papers/2011Wang-Wang-JMVA.pdf}{\emph{The complete mixability and convex minimization problems with monotone marginal densities}},
+J. Multivariate Anal. \textbf{102} (2011), 1344--1360.
+
+\bibitem{WW}
+B. Wang and R. Wang,
+\href{https://sas.uwaterloo.ca/~wang/papers/2015Wang-Wang-MOR.pdf}{\emph{Joint mixability}},
+Math. Oper. Res. \textbf{41} (2016), 808--826.
+
+\bibitem{W}
+R. Wang,
+\href{https://sas.uwaterloo.ca/~wang/papers/2015Wang-PS.pdf}{\emph{Current open questions in complete mixability}},
+Probab. Surv. \textbf{12} (2015), 1--20.
+\end{thebibliography}
+\end{document}
